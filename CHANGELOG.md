@@ -8,7 +8,7 @@ Nothing.
 
 ### Changed
 
-Nothing.
+- **decidim-core**: Use libvips (`libvips42` or the distribution equivalent) for image processing; new ICO favicon uploads are no longer supported. `mini_magick` remains available for compatibility but is deprecated and will be removed. This backports [#15670](https://github.com/decidim/decidim/pull/15670) to mitigate [GHSA-f3w6-w445-fwh9](https://github.com/advisories/GHSA-f3w6-w445-fwh9).
 
 ### Fixed
 

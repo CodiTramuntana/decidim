@@ -100,6 +100,7 @@ PATH
       ransack (~> 4.2.0)
       redis (~> 4.1)
       request_store (~> 1.7.0)
+      ruby-vips (~> 2.2)
       rubyXL (~> 3.4)
       rubyzip (~> 2.0)
       shakapacker (~> 7.1.0)
