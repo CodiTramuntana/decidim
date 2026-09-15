@@ -128,6 +128,13 @@ describe Decidim::Proposals::Import::ProposalCreator do
         expect(record.scope).to be_nil
       end
     end
+
+    it "sets the organization as author (official proposal)" do
+      record = subject.produce
+
+      expect(record.authors).to contain_exactly(organization)
+      expect(record.official?).to be true
+    end
   end
 
   describe "#finish!" do
