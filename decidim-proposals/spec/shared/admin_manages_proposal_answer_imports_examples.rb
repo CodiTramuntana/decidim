@@ -20,7 +20,18 @@ shared_examples "admin manages proposal answer imports" do
       File.write(json_file, JSON.pretty_generate(answers))
       dynamically_attach_file(:import_file, json_file)
 
-      expect(Decidim::Proposals::Admin::NotifyProposalAnswer).to receive(:call).exactly(amount).times
+      notifier = instance_double(Decidim::Proposals::Import::BatchNotifier, notify!: nil)
+      expect(Decidim::Proposals::Import::BatchNotifier).to receive(:new).with(
+        collection: satisfy { |collection| collection.compact.size == amount },
+        context: hash_including(
+          current_component: component,
+          current_participatory_space: participatory_space,
+          current_user: user,
+          import_creator_class: Decidim::Proposals::Import::ProposalAnswerCreator
+        )
+      ).and_return(notifier)
+      expect(notifier).to receive(:notify!).once
+      expect(Decidim::Proposals::Admin::NotifyProposalAnswer).not_to receive(:call)
 
       click_on "Import"
       expect(page).to have_content("#{amount} proposal #{amount == 1 ? "answer" : "answers"} successfully imported")
@@ -59,7 +70,18 @@ shared_examples "admin manages proposal answer imports" do
         File.write(json_file, JSON.pretty_generate(answers))
         dynamically_attach_file(:import_file, json_file)
 
-        expect(Decidim::Proposals::Admin::NotifyProposalAnswer).to receive(:call).exactly(amount).times
+        notifier = instance_double(Decidim::Proposals::Import::BatchNotifier, notify!: nil)
+        expect(Decidim::Proposals::Import::BatchNotifier).to receive(:new).with(
+          collection: satisfy { |collection| collection.compact.size == amount },
+          context: hash_including(
+            current_component: component,
+            current_participatory_space: participatory_space,
+            current_user: user,
+            import_creator_class: Decidim::Proposals::Import::ProposalAnswerCreator
+          )
+        ).and_return(notifier)
+        expect(notifier).to receive(:notify!).once
+        expect(Decidim::Proposals::Admin::NotifyProposalAnswer).not_to receive(:call)
 
         click_on "Import"
         expect(page).to have_content("#{amount} proposal #{amount == 1 ? "answer" : "answers"} successfully imported")
