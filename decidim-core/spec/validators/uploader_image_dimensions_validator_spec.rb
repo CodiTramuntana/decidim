@@ -150,6 +150,15 @@ describe UploaderImageDimensionsValidator do
       end
     end
 
+    context "when a real image exceeds the maximum dimensions" do
+      let(:upload) { Decidim::Dev.test_file("5000x5000.png", "image/png") }
+
+      it "adds the correct error" do
+        subject
+        expect(record.errors[:upload]).to contain_exactly("File resolution is too large")
+      end
+    end
+
     context "when Vips fails to process the image" do
       let(:image) do
         Vips::Image.new_from_file(upload.path)

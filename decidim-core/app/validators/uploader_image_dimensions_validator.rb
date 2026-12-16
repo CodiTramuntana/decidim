@@ -26,7 +26,9 @@ class UploaderImageDimensionsValidator < ActiveModel::Validations::FileContentTy
 
   def validate_image_size(record, attribute, file, uploader)
     return unless uploader.validable_dimensions
-    return if (image = extract_image(file)).blank?
+
+    image = extract_image(file)
+    return if image.nil?
 
     max_dimension = [image.width, image.height].max
     record.errors.add attribute, I18n.t("decidim.errors.files.file_resolution_too_large") if max_dimension > uploader.max_image_height_or_width

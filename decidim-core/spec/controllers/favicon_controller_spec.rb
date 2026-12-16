@@ -47,6 +47,7 @@ module Decidim
           let!(:organization) { create(:organization, favicon: nil) }
 
           before do
+            organization.favicon.purge
             blob = ActiveStorage::Blob.create_and_upload!(
               io: File.open(Decidim::Dev.asset("icon.ico")),
               filename: "icon.ico",
