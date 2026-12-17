@@ -246,14 +246,13 @@ describe "Editor" do
       )
     end
 
-    it "link" do # rubocop:disable RSpec/ExampleLength
+    it "link" do
       click_toggle("link")
       within "[data-dialog][aria-hidden='false']" do
         fill_in "Link URL", with: "https://decidim.org"
         select "New tab", from: "Target"
         find("button[data-action='save']").click
       end
-      sleep 0.5
       expect_value(
         <<~HTML
           <p>Hello, world!</p>
@@ -264,13 +263,11 @@ describe "Editor" do
       within prosemirror_selector do
         find("a").double_click
       end
-      sleep 0.5
       within "[data-dialog][aria-hidden='false']" do
         fill_in "Link URL", with: "https://docs.decidim.org"
         select "Default (same tab)", from: "Target"
         find("button[data-action='save']").click
       end
-      sleep 0.2
       expect_value(
         <<~HTML
           <p>Hello, world!</p>
@@ -280,13 +277,11 @@ describe "Editor" do
 
       # Test that editing works also when re-clicking the link toolbar button
       click_toggle("link")
-      sleep 0.5
       within "[data-dialog][aria-hidden='false']" do
         fill_in "Link URL", with: "https://try.decidim.org"
         select "New tab", from: "Target"
         find("button[data-action='save']").click
       end
-      sleep 0.5
       expect_value(
         <<~HTML
           <p>Hello, world!</p>
