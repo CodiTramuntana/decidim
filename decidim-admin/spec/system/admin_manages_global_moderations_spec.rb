@@ -92,7 +92,7 @@ describe "Admin manages global moderations" do
   end
 
   it_behaves_like "sorted moderations" do
-    let!(:reportables) { create_list(:dummy_resource, 27, component: current_component) }
+    let!(:reportables) { create_list(:dummy_resource, Decidim::Paginable::OPTIONS.first + 2, component: current_component) }
     let(:moderations_link_text) { "Global moderations" }
     let(:moderations_link_in_admin_menu) { false }
   end
@@ -212,6 +212,19 @@ describe "Admin manages global moderations" do
           expect(page).to have_css("p", text: "You cannot unhide this resource because its parent is still hidden.", visible: :all)
         end
       end
+    end
+  end
+
+  context "when a reported comment contains an encoded HTML injection" do
+    let!(:comment) { create(:comment, commentable: reportables.first, body: "&lt;img src=x onerror=alert(1)&gt;") }
+    let!(:moderation) { create(:moderation, reportable: comment, report_count: 1, reported_content: comment.reported_searchable_content_text) }
+    let!(:report) { create(:report, moderation:) }
+
+    it "renders the injection as text" do
+      visit decidim_admin.moderations_path
+
+      expect(page).to have_no_css("img[onerror]")
+      expect(page.body).to include("&amp;lt;img src=x onerror=alert(1)&amp;gt;")
     end
   end
 end
