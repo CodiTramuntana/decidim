@@ -491,6 +491,7 @@ libicu
 libpq
 libreadline
 libreoffice
+libvips
 libyaml
 Liddel
 lighthouserc
@@ -523,6 +524,7 @@ Lupu
 lvh
 lvml
 magick
+magickload
 mainio
 Malgrat
 Mandaliya

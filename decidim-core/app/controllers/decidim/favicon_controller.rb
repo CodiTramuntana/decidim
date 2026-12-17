@@ -25,6 +25,9 @@ module Decidim
       return unless stale?(favicon_blob, public: true, last_modified: favicon_blob.created_at)
 
       expires_in 1.week, public: true
+      response.headers["Content-Type"] = favicon_blob.content_type
+      extension = favicon_blob.content_type == "image/png" ? "png" : "ico"
+      response.headers["Content-Disposition"] = %(inline; filename="favicon.#{extension}")
 
       # For Rails 7, check out `send_blob_stream`.
       favicon_blob.download do |chunk|

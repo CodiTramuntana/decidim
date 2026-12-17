@@ -36,11 +36,35 @@ module Decidim
       end
 
       context "when the organization has a favicon" do
-        let(:favicon_path) { Decidim::Dev.asset("icon.ico") }
+        let(:favicon_path) { Decidim::Dev.asset("icon.png") }
 
         before do
           organization.favicon.attach(io: File.open(favicon_path), filename: File.basename(favicon_path))
           organization.save!
+        end
+
+        context "when the organization has a legacy ICO favicon" do
+          let!(:organization) { create(:organization, favicon: nil) }
+
+          before do
+            organization.favicon.purge
+            blob = ActiveStorage::Blob.create_and_upload!(
+              io: File.open(Decidim::Dev.asset("icon.ico")),
+              filename: "icon.ico",
+              content_type: "image/vnd.microsoft.icon",
+              identify: false
+            )
+            ActiveStorage::Attachment.create!(name: "favicon", record: organization, blob:)
+            organization.reload
+          end
+
+          it "serves the original ICO" do
+            get :show
+
+            expect(response).to have_http_status(:ok)
+            expect(response.media_type).to eq("image/vnd.microsoft.icon")
+            expect(response.body).to eq(File.binread(Decidim::Dev.asset("icon.ico")))
+          end
         end
 
         it "renders the favicon" do
@@ -48,6 +72,7 @@ module Decidim
 
           expect(response).to have_http_status(:ok)
           expect(response.body).not_to be_empty
+          expect(response.media_type).to eq("image/png")
         end
 
         it "returns the correct cache headers" do

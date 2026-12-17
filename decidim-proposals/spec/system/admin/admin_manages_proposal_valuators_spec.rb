@@ -56,6 +56,8 @@ describe "Admin manages proposals valuators" do
       end
 
       it "displays log" do
+        expect(page).to have_content("Proposals assigned to a valuator successfully")
+
         visit decidim_admin.root_path
         expect(page).to have_content("assigned the #{translated(proposal.title)} proposal to a valuator")
       end

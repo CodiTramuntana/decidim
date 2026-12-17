@@ -147,6 +147,9 @@ describe "ephemeral action authorization" do
             end
 
             it "the action is forbidden and the ephemeral session closed verifying with the same verification unique id and the same invalid metadata" do
+              # Wait for the first submission to finish, otherwise the visit can interrupt it
+              expect(page).to have_content "Your guest session has finished"
+
               visit main_component_path(component)
 
               click_on "New proposal"
@@ -163,6 +166,9 @@ describe "ephemeral action authorization" do
             end
 
             it "the action is allowed and the ephemeral session recovered verifying with the same verification unique id and metadata matching the authorization criteria" do
+              # Wait for the first submission to finish, otherwise the visit can interrupt it
+              expect(page).to have_content "Your guest session has finished"
+
               visit main_component_path(component)
 
               click_on "New proposal"

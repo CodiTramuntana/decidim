@@ -26,6 +26,7 @@ gem "decidim-dev", github: "decidim/decidim", branch: "release/0.30-stable"
 ### 1.2. Run these commands
 
 ```console
+sudo apt install libvips-tools # installs libvips42 (or libvips42t64 on Ubuntu 24.04)
 bundle update decidim
 bin/rails decidim:upgrade
 bin/rails db:migrate
@@ -43,7 +44,27 @@ You can read more about this change on PR [#XXXX](https://github.com/decidim/dec
 
 These are one time actions that need to be done after the code is updated in the production database.
 
-### 3.1. [[TITLE OF THE ACTION]]
+### 3.1. Replace ImageMagick with libvips for image processing
+
+Decidim now uses libvips for image processing to mitigate [GHSA-f3w6-w445-fwh9](https://github.com/advisories/GHSA-f3w6-w445-fwh9). Install the libvips runtime on every application and worker host.
+
+New `.ico` favicon uploads are no longer supported. Existing ICO favicons are served unchanged instead of being processed into resized variants; replace them with PNG, JPEG or WebP to restore those variants. No data migration is performed.
+
+The `mini_magick` gem remains a dependency for third-party compatibility but is deprecated and will be removed in a future release.
+
+Some Debian/Ubuntu libvips builds use ImageMagick's `magickload` for certain formats. Keep a restrictive ImageMagick `policy.xml`. With libvips 8.13 or newer, consider setting `VIPS_BLOCK_UNTRUSTED=1` before startup or calling `Vips.block_untrusted(true)` after requiring `vips`. Both block all untrusted operations and can disable formats; test compatibility before enabling either. They are not enabled by default.
+
+In order to install please run the following command:
+
+```bash
+sudo apt install libvips-tools
+```
+
+This works for Ubuntu Linux, other operating systems would need to do other command/package.
+
+You can read more about this change on PR [#15670](https://github.com/decidim/decidim/pull/15670).
+
+### 3.2. [[TITLE OF THE ACTION]]
 
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 

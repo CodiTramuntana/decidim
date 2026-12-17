@@ -434,13 +434,17 @@ describe "Authentication" do
     it "sends an email with the instructions" do
       visit decidim.new_user_confirmation_path
 
-      within ".new_user" do
-        fill_in :confirmation_user_email, with: user.email
-        perform_enqueued_jobs { find("*[type=submit]").click }
+      perform_enqueued_jobs do
+        within ".new_user" do
+          fill_in :confirmation_user_email, with: user.email
+          find("*[type=submit]").click
+        end
+
+        # Wait for the response so that the email job is enqueued within this block
+        expect(page).to have_content("receive an email with instructions")
       end
 
       expect(emails.count).to eq(2)
-      expect(page).to have_content("receive an email with instructions")
     end
   end
 

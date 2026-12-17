@@ -183,9 +183,10 @@ module Decidim
 
     def favicon_ico
       return unless favicon.attached?
-      return favicon if favicon.content_type == "image/vnd.microsoft.icon"
 
       uploader = attached_uploader(:favicon)
+      return favicon if uploader.legacy_ico?
+
       variant = uploader.variant(:favicon)
       variant.processed.image
     end
