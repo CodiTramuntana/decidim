@@ -123,24 +123,27 @@ module Decidim
 
           it "does not notify followers but still notifies authors" do
             expect(Decidim::EventsManager)
-              .not_to receive(:publish)
-              .with(
-                hash_including(
-                  event: "decidim.events.proposals.proposal_state_changed"
-                )
-              )
-
-            expect(Decidim::EventsManager)
               .to receive(:publish)
               .with(
-                hash_including(
-                  event: "decidim.events.proposals.proposal_state_changed_for_authors",
-                  affected_users: proposal.authors,
-                  extra: { force_email: true }
-                )
+                event: "decidim.events.proposals.proposal_state_changed",
+                event_class: Decidim::Proposals::ProposalStateChangedEvent,
+                resource: proposal,
+                affected_users: contain_exactly(proposal.creator_author),
+                followers: []
               )
 
             subject
+          end
+
+          context "when the proposal is not answered" do
+            let(:proposal) { create(:proposal, answered_at: Time.current, state_published_at: Time.current) }
+            let(:initial_state) { "accepted" }
+
+            it "does not publish an event" do
+              expect(Decidim::EventsManager).not_to receive(:publish)
+
+              subject
+            end
           end
         end
       end

@@ -28,8 +28,7 @@ module Decidim
           if proposal.published_state? && state_changed?
             transaction do
               increment_score
-              notify_followers if notify_followers?
-              notify_authors
+              notify_followers
             end
           end
 
@@ -56,7 +55,7 @@ module Decidim
             event_class: Decidim::Proposals::ProposalStateChangedEvent,
             resource: proposal,
             affected_users: proposal.notifiable_identities,
-            followers: proposal.followers - proposal.notifiable_identities
+            followers: notify_followers? ? proposal.followers - proposal.notifiable_identities : []
           )
         end
 
