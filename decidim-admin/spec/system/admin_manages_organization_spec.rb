@@ -50,6 +50,32 @@ describe "Admin manages organization" do
       expect(page).to have_content("updated the organization settings")
     end
 
+    context "when the organization has an ICO favicon from a previous version" do
+      let(:organization) { create(:organization, favicon: nil) }
+
+      before do
+        blob = ActiveStorage::Blob.create_and_upload!(
+          io: File.open(Decidim::Dev.asset("icon.ico")),
+          filename: "icon.ico",
+          content_type: "image/vnd.microsoft.icon",
+          identify: false
+        )
+        ActiveStorage::Attachment.create!(name: "favicon", record: organization, blob:)
+      end
+
+      it "updates the organization and keeps the favicon" do
+        visit decidim_admin.edit_organization_path
+
+        fill_in "Reference prefix", with: "ABC"
+        click_on "Update"
+        expect(page).to have_content("updated successfully")
+
+        organization.reload
+        expect(organization.reference_prefix).to eq("ABC")
+        expect(organization.favicon.filename.to_s).to eq("icon.ico")
+      end
+    end
+
     it "marks the comments_max_length as required" do
       visit decidim_admin.edit_organization_path
       expect(find_by_id("organization_comments_max_length")[:required]).to eq("true")

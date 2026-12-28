@@ -93,6 +93,9 @@ describe "Show a page" do
       let!(:photo) { create(:attachment, :with_image, attached_to: page_component) }
 
       before do
+        Bullet.add_safelist type: :unused_eager_loading, class_name: "ActiveStorage::Attachment", association: :record
+        Bullet.add_safelist type: :unused_eager_loading, class_name: "ActiveStorage::Attachment", association: :blob
+
         visit_component
       end
 

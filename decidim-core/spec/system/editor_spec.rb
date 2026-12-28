@@ -1261,7 +1261,9 @@ describe "Editor" do
     context "when resizing an image" do
       let(:image) { create(:editor_image, organization:) }
       let(:image_src) { image.attached_uploader(:file).path }
-      let(:dimensions) { MiniMagick::Image.read(image.file.blob.download).dimensions }
+      let(:vips_image) { Vips::Image.new_from_buffer(image.file.blob.download, "") }
+      let(:width) { vips_image.width }
+      let(:height) { vips_image.height }
       let(:editor_content) do
         <<~HTML
           <div class="editor-content-image" data-image="">
@@ -1279,17 +1281,17 @@ describe "Editor" do
         context "with right side controls" do
           it "allows resizing the image" do
             resize_image("top-right", mode:, direction: "left", amount: 100) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 100}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
             end
 
             resize_image("bottom-right", mode:, direction: "right", amount: 50) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 50}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 50}"></div>))
             end
           end
 
           it "removes the width attribute when resizing back to original width or above it" do
             resize_image("top-right", mode:, direction: "left", amount: 100) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 100}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
             end
 
             resize_image("bottom-right", mode:, direction: "right", amount: 100) do
@@ -1297,7 +1299,7 @@ describe "Editor" do
             end
 
             resize_image("top-right", mode:, direction: "left", amount: 100) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 100}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
             end
 
             resize_image("bottom-right", mode:, direction: "right", amount: 500) do
@@ -1306,9 +1308,6 @@ describe "Editor" do
           end
 
           it "shows and updates image sizes" do
-            width = dimensions[0]
-            height = dimensions[1]
-
             expect(page).to have_css("[data-image-resizer-dimension-value='#{width}']", visible: :all)
             expect(page).to have_css("[data-image-resizer-dimension-value='#{height}']", visible: :all)
 
@@ -1322,17 +1321,17 @@ describe "Editor" do
         context "with left side controls" do
           it "allows resizing the image" do
             resize_image("bottom-left", mode:, direction: "right", amount: 100) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 100}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
             end
 
             resize_image("top-left", mode:, direction: "left", amount: 50) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 50}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 50}"></div>))
             end
           end
 
           it "removes the width attribute when resizing back to original width or above it" do
             resize_image("bottom-left", mode:, direction: "right", amount: 100) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 100}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
             end
 
             resize_image("top-left", mode:, direction: "left", amount: 100) do
@@ -1340,7 +1339,7 @@ describe "Editor" do
             end
 
             resize_image("bottom-left", mode:, direction: "right", amount: 100) do
-              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{dimensions[0] - 100}"></div>))
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
             end
 
             resize_image("top-left", mode:, direction: "left", amount: 500) do
@@ -1665,8 +1664,8 @@ describe "Editor" do
     # The pending node view initialization updates first apply a temporary
     # width and then restore the original attributes, so both need to run
     # before the dimensions and the width attribute are stable.
-    expect(page).to have_css("[data-image-resizer-dimension-value='#{dimensions[0]}']", visible: :all)
-    expect(page).to have_css("[data-image-resizer-dimension-value='#{dimensions[1]}']", visible: :all)
+    expect(page).to have_css("[data-image-resizer-dimension-value='#{width}']", visible: :all)
+    expect(page).to have_css("[data-image-resizer-dimension-value='#{height}']", visible: :all)
     expect(page).to have_no_css("#{prosemirror_selector} .editor-content-image img[width]", visible: :all)
 
     wait_for_dom_settled
